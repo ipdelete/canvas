@@ -6,6 +6,24 @@ Canvas lets Copilot CLI agents display rich HTML content in a local browser wind
 
 ## Install
 
+For this private repository, clone with an authenticated GitHub CLI session first:
+
+```powershell
+gh repo clone ipdelete/canvas
+cd canvas
+.\install.ps1
+```
+
+On macOS/Linux:
+
+```bash
+gh repo clone ipdelete/canvas
+cd canvas
+./install.sh
+```
+
+If the repository is made public, you can also use the raw installer one-liners:
+
 ### Windows
 
 ```powershell
