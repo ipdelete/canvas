@@ -1,4 +1,6 @@
 param(
+  [ValidateSet("", "user", "repo")]
+  [string]$Scope = $env:COPILOT_EXTENSION_SCOPE,
   [switch]$Force
 )
 
@@ -34,7 +36,26 @@ if (-not (Test-Path $sourceRoot)) {
 }
 
 $copilotHome = if ($env:COPILOT_HOME) { $env:COPILOT_HOME } else { Join-Path $HOME ".copilot" }
-$targetRoot = Join-Path $copilotHome "extensions"
+$normalizedScope = if ($Scope) { $Scope.ToLowerInvariant() } else { "" }
+
+if (-not $normalizedScope) {
+  $choice = Read-Host "Install Canvas as a [U]ser-scoped extension or [R]epo-scoped extension? Default: U"
+  if ($choice -match "^[Rr]") {
+    $normalizedScope = "repo"
+  } else {
+    $normalizedScope = "user"
+  }
+}
+
+if ($normalizedScope -eq "repo") {
+  $targetRoot = Join-Path (Get-Location) ".github\extensions"
+  Write-Host "Installing repo-scoped extension into $targetRoot"
+} elseif ($normalizedScope -eq "user") {
+  $targetRoot = Join-Path $copilotHome "extensions"
+  Write-Host "Installing user-scoped extension into $targetRoot"
+} else {
+  throw "Invalid scope '$Scope'. Use 'user' or 'repo'."
+}
 
 try {
   New-Item -ItemType Directory -Force $targetRoot | Out-Null

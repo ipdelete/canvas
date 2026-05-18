@@ -2,13 +2,31 @@
 set -euo pipefail
 
 force=0
-if [[ "${1:-}" == "--force" ]]; then
-  force=1
-fi
+scope="${COPILOT_EXTENSION_SCOPE:-}"
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --force)
+      force=1
+      shift
+      ;;
+    --scope)
+      scope="${2:-}"
+      shift 2
+      ;;
+    --scope=*)
+      scope="${1#--scope=}"
+      shift
+      ;;
+    *)
+      echo "Unknown argument: $1" >&2
+      exit 1
+      ;;
+  esac
+done
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source_root="$repo_root/extensions"
-target_root="${COPILOT_HOME:-$HOME/.copilot}/extensions"
 temp_root=""
 
 if [[ ! -d "$source_root" ]]; then
@@ -26,6 +44,30 @@ if [[ ! -d "$source_root" ]]; then
   echo "Could not find extensions directory: $source_root" >&2
   exit 1
 fi
+
+scope="$(printf '%s' "$scope" | tr '[:upper:]' '[:lower:]')"
+if [[ -z "$scope" ]]; then
+  read -r -p "Install Canvas as a [U]ser-scoped extension or [R]epo-scoped extension? Default: U " choice || choice=""
+  case "$choice" in
+    [Rr]*) scope="repo" ;;
+    *) scope="user" ;;
+  esac
+fi
+
+case "$scope" in
+  user)
+    target_root="${COPILOT_HOME:-$HOME/.copilot}/extensions"
+    echo "Installing user-scoped extension into $target_root"
+    ;;
+  repo)
+    target_root="$PWD/.github/extensions"
+    echo "Installing repo-scoped extension into $target_root"
+    ;;
+  *)
+    echo "Invalid scope '$scope'. Use 'user' or 'repo'." >&2
+    exit 1
+    ;;
+esac
 
 mkdir -p "$target_root"
 

@@ -6,23 +6,10 @@ Canvas lets Copilot CLI agents display rich HTML content in a local browser wind
 
 ## Install
 
-For this private repository, clone with an authenticated GitHub CLI session first:
+The installer asks whether to install Canvas as:
 
-```powershell
-gh repo clone ipdelete/canvas
-cd canvas
-.\install.ps1
-```
-
-On macOS/Linux:
-
-```bash
-gh repo clone ipdelete/canvas
-cd canvas
-./install.sh
-```
-
-If the repository is made public, you can also use the raw installer one-liners:
+- **User-scoped** - available to Copilot CLI in every working directory.
+- **Repo-scoped** - copied into the current repository at `.github/extensions/canvas`.
 
 ### Windows
 
@@ -38,12 +25,26 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/ipdelete/canvas/main/ins
 
 After installing, restart Copilot CLI or run `extensions_reload`.
 
+### Non-interactive install
+
+Set `COPILOT_EXTENSION_SCOPE` to `user` or `repo`.
+
+```powershell
+$env:COPILOT_EXTENSION_SCOPE = "user"
+irm https://raw.githubusercontent.com/ipdelete/canvas/main/install.ps1 | iex
+```
+
+```bash
+COPILOT_EXTENSION_SCOPE=user bash -c "$(curl -fsSL https://raw.githubusercontent.com/ipdelete/canvas/main/install.sh)"
+```
+
 ## Manual install
 
-Copy the extension folder into your Copilot CLI user extensions directory:
+Copy the extension folder into either your user extensions directory or a repository's extension directory:
 
 ```text
 extensions/canvas -> ~/.copilot/extensions/canvas
+extensions/canvas -> .github/extensions/canvas
 ```
 
 Then restart Copilot CLI or run `extensions_reload`.
@@ -60,6 +61,7 @@ Delete the installed extension folder:
 
 ```text
 ~/.copilot/extensions/canvas
+.github/extensions/canvas
 ```
 
-The installer only writes that folder and does not modify Copilot settings.
+The installer only writes the chosen extension folder and does not modify Copilot settings.
