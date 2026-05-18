@@ -54,7 +54,11 @@ get_source_commit() {
   printf 'unknown'
 }
 
-if [[ ! -d "$source_root" ]]; then
+is_canvas_source_root() {
+  [[ -d "$1" && -f "$1/canvas/canvas-manifest.json" ]]
+}
+
+if ! is_canvas_source_root "$source_root"; then
   ref="${COPILOT_CANVAS_REF:-main}"
   temp_root="$(mktemp -d)"
   trap '[[ -n "$temp_root" ]] && rm -rf "$temp_root"' EXIT
@@ -65,7 +69,7 @@ if [[ ! -d "$source_root" ]]; then
   source_root="$extracted_root/extensions"
 fi
 
-if [[ ! -d "$source_root" ]]; then
+if ! is_canvas_source_root "$source_root"; then
   echo "Could not find extensions directory: $source_root" >&2
   exit 1
 fi

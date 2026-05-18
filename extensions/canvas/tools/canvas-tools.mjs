@@ -1,25 +1,60 @@
 // Canvas tools — canvas_show, canvas_update, canvas_close
 
-import { writeFileSync, readFileSync, mkdirSync, existsSync } from "node:fs";
-import { join } from "node:path";
-import { exec } from "node:child_process";
+import { writeFileSync, readFileSync, mkdirSync, existsSync, statSync } from "node:fs";
+import { extname, isAbsolute, join, relative, resolve } from "node:path";
+import { execFile } from "node:child_process";
 
 const isWindows = process.platform === "win32";
+const CANVAS_NAME_PATTERN = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
+
+export function validateCanvasName(name) {
+  return typeof name === "string" && CANVAS_NAME_PATTERN.test(name)
+    ? null
+    : "Canvas name must be kebab-case using only lowercase letters, numbers, and hyphens, with no leading or trailing hyphen.";
+}
 
 function openBrowser(url) {
-  const cmd = isWindows
-    ? `start msedge "${url}"`
+  const command = isWindows ? "cmd.exe" : process.platform === "darwin" ? "open" : "xdg-open";
+  const args = isWindows
+    ? ["/c", "start", "", "msedge", url]
     : process.platform === "darwin"
-      ? `open -a "Microsoft Edge" "${url}"`
-      : `xdg-open "${url}"`;
-  exec(cmd, { shell: true }, () => {});
+      ? ["-a", "Microsoft Edge", url]
+      : [url];
+  execFile(command, args, () => {});
+}
+
+function resolveContentPath(contentDir, filename) {
+  const root = resolve(contentDir);
+  const target = resolve(root, filename);
+  const rel = relative(root, target);
+  if (rel.startsWith("..") || isAbsolute(rel)) {
+    throw new Error(`Canvas content path escapes content directory: ${filename}`);
+  }
+  return target;
 }
 
 function writeContent(contentDir, filename, html) {
   if (!existsSync(contentDir)) {
     mkdirSync(contentDir, { recursive: true });
   }
-  writeFileSync(join(contentDir, filename), html, "utf-8");
+  writeFileSync(resolveContentPath(contentDir, filename), html, "utf-8");
+}
+
+function readHtmlFile(filePath) {
+  if (!isAbsolute(filePath)) {
+    return { error: `Error: file path must be absolute: ${filePath}` };
+  }
+  if (!existsSync(filePath)) {
+    return { error: `Error: file not found: ${filePath}` };
+  }
+  if (!statSync(filePath).isFile()) {
+    return { error: `Error: file is not a regular file: ${filePath}` };
+  }
+  const ext = extname(filePath).toLowerCase();
+  if (ext !== ".html" && ext !== ".htm") {
+    return { error: `Error: file must be an HTML file: ${filePath}` };
+  }
+  return { html: readFileSync(filePath, "utf-8") };
 }
 
 export function createCanvasTools(contentDir, server, onAction) {
@@ -60,6 +95,10 @@ export function createCanvasTools(contentDir, server, onAction) {
         required: ["name"],
       },
       handler: async (args) => {
+        const nameError = validateCanvasName(args.name);
+        if (nameError) {
+          return `Error: ${nameError}`;
+        }
         if (!args.html && !args.file) {
           return "Error: either 'html' or 'file' must be provided.";
         }
@@ -67,12 +106,11 @@ export function createCanvasTools(contentDir, server, onAction) {
         const filename = `${args.name}.html`;
 
         if (args.file) {
-          // Serve an existing file — copy it into the content directory
-          if (!existsSync(args.file)) {
-            return `Error: file not found: ${args.file}`;
+          const source = readHtmlFile(args.file);
+          if (source.error) {
+            return source.error;
           }
-          const source = readFileSync(args.file, "utf-8");
-          writeContent(contentDir, filename, source);
+          writeContent(contentDir, filename, source.html);
         } else {
           let html = args.html;
 
@@ -139,6 +177,10 @@ ${html}
         required: ["name", "html"],
       },
       handler: async (args) => {
+        const nameError = validateCanvasName(args.name);
+        if (nameError) {
+          return `Error: ${nameError}`;
+        }
         const existing = openCanvases.get(args.name);
         if (!existing) {
           return `Error: canvas '${args.name}' not found. Use canvas_show to create it first.`;
@@ -183,6 +225,12 @@ ${html}
         required: ["name"],
       },
       handler: async (args) => {
+        if (args.name !== "all") {
+          const nameError = validateCanvasName(args.name);
+          if (nameError) {
+            return `Error: ${nameError}`;
+          }
+        }
         if (args.name === "all") {
           const count = openCanvases.size;
           server.closeClients();

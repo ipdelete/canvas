@@ -2,7 +2,7 @@
 
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
-import { join, extname } from "node:path";
+import { extname, isAbsolute, relative, resolve } from "node:path";
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -53,8 +53,9 @@ export function createCanvasServer(contentDir, onAction) {
   let sseClients = [];
 
   function handleRequest(req, res) {
+    const url = new URL(req.url ?? "/", "http://127.0.0.1");
     // SSE endpoint
-    if (req.url === "/_sse") {
+    if (url.pathname === "/_sse") {
       res.writeHead(200, {
         "Content-Type": "text/event-stream",
         "Cache-Control": "no-cache",
@@ -70,7 +71,7 @@ export function createCanvasServer(contentDir, onAction) {
     }
 
     // Action back-channel
-    if (req.url === "/_action" && req.method === "POST") {
+    if (url.pathname === "/_action" && req.method === "POST") {
       let body = "";
       req.on("data", (chunk) => { body += chunk; });
       req.on("end", () => {
@@ -88,12 +89,10 @@ export function createCanvasServer(contentDir, onAction) {
     }
 
     // Static file serving
-    let filePath = req.url === "/" ? "/index.html" : req.url;
-    filePath = filePath.split("?")[0]; // strip query params
-    const fullPath = join(contentDir, filePath);
-
-    // Path traversal protection
-    if (!fullPath.startsWith(contentDir)) {
+    let fullPath;
+    try {
+      fullPath = resolveServedFilePath(contentDir, url.pathname);
+    } catch {
       res.writeHead(403);
       res.end("Forbidden");
       return;
@@ -195,4 +194,15 @@ export function createCanvasServer(contentDir, onAction) {
     /** Check if server is running. */
     isRunning() { return server !== null; },
   };
+}
+
+export function resolveServedFilePath(contentDir, pathname) {
+  const root = resolve(contentDir);
+  const decodedPathname = decodeURIComponent(pathname === "/" ? "/index.html" : pathname);
+  const target = resolve(root, `.${decodedPathname}`);
+  const rel = relative(root, target);
+  if (rel.startsWith("..") || isAbsolute(rel)) {
+    throw new Error(`Canvas request path escapes content directory: ${pathname}`);
+  }
+  return target;
 }

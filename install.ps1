@@ -16,10 +16,12 @@ function Get-CanvasSourceCommit {
   if ($RepoRoot -and (Test-Path (Join-Path $RepoRoot ".git"))) {
     try {
       $commit = git -C $RepoRoot rev-parse HEAD 2>$null
-      if ($commit) {
+      if ($LASTEXITCODE -eq 0 -and $commit) {
         return $commit.Trim()
       }
+      $global:LASTEXITCODE = 0
     } catch {
+      $global:LASTEXITCODE = 0
       # Fall through to GitHub lookup.
     }
   }
@@ -40,6 +42,16 @@ function Get-CanvasSourceCommit {
   return "unknown"
 }
 
+function Test-CanvasSourceRoot {
+  param([string]$SourceRoot)
+
+  if (-not $SourceRoot -or -not (Test-Path $SourceRoot)) {
+    return $false
+  }
+
+  return Test-Path (Join-Path $SourceRoot "canvas\canvas-manifest.json")
+}
+
 if ($MyInvocation.MyCommand.Path) {
   $repoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
   $sourceRoot = Join-Path $repoRoot "extensions"
@@ -47,7 +59,7 @@ if ($MyInvocation.MyCommand.Path) {
   $sourceRoot = $null
 }
 
-if (-not $sourceRoot -or -not (Test-Path $sourceRoot)) {
+if (-not (Test-CanvasSourceRoot -SourceRoot $sourceRoot)) {
   $tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("copilot-canvas-" + [System.Guid]::NewGuid().ToString("N"))
   $archivePath = Join-Path $tempRoot "canvas.zip"
   $extractPath = Join-Path $tempRoot "extract"
@@ -62,7 +74,7 @@ if (-not $sourceRoot -or -not (Test-Path $sourceRoot)) {
     ForEach-Object { Join-Path $_.FullName "extensions" }
 }
 
-if (-not (Test-Path $sourceRoot)) {
+if (-not (Test-CanvasSourceRoot -SourceRoot $sourceRoot)) {
   throw "Could not find extensions directory: $sourceRoot"
 }
 

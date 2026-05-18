@@ -99,6 +99,12 @@ function validateManifest(manifest) {
     }
     validateRelativeManifestPath(file.path);
   }
+  const paths = new Set(manifest.files.map((file) => file.path));
+  for (const requiredPath of ["extension.mjs", "tools/canvas-tools.mjs", "lib/server.mjs"]) {
+    if (!paths.has(requiredPath)) {
+      throw new Error(`Canvas manifest is missing required file: ${requiredPath}`);
+    }
+  }
 }
 
 function validateRelativeManifestPath(path) {
@@ -263,6 +269,13 @@ export async function checkAndApplyCanvasUpdate(extensionDir) {
   const repo = metadata.repo || DEFAULT_REPO;
   const branch = metadata.branch || DEFAULT_BRANCH;
   const installedCommit = metadata.installedCommit;
+
+  if (repo !== DEFAULT_REPO) {
+    return {
+      status: "failed",
+      message: `canvas: auto-update refused unexpected source repository '${repo}'. Reinstall from ${DEFAULT_REPO}.`,
+    };
+  }
 
   if (!installedCommit || installedCommit === "unknown") {
     return {

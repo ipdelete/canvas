@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node -e \"console.log('No tests yet')\""
+    "test": "vitest run tests"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.6"
   }
 }
