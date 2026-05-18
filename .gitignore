@@ -1,0 +1,5 @@
+node_modules/
+npm-debug.log*
+
+extensions/*/data/content/*
+!extensions/*/data/content/.gitkeep

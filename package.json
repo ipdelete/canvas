@@ -1,0 +1,8 @@
+{
+  "name": "copilot-cli-canvas-extension",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node -e \"console.log('No tests yet')\""
+  }
+}
