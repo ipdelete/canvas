@@ -7,7 +7,38 @@ param(
 $ErrorActionPreference = "Stop"
 
 $ref = if ($env:COPILOT_CANVAS_REF) { $env:COPILOT_CANVAS_REF } else { "main" }
+$repo = "ipdelete/canvas"
 $tempRoot = $null
+
+function Get-CanvasSourceCommit {
+  param([string]$RepoRoot, [string]$Repo, [string]$Ref)
+
+  if ($RepoRoot -and (Test-Path (Join-Path $RepoRoot ".git"))) {
+    try {
+      $commit = git -C $RepoRoot rev-parse HEAD 2>$null
+      if ($commit) {
+        return $commit.Trim()
+      }
+    } catch {
+      # Fall through to GitHub lookup.
+    }
+  }
+
+  try {
+    $headers = @{
+      Accept = "application/vnd.github+json"
+      "User-Agent" = "copilot-canvas-installer"
+    }
+    $githubRef = Invoke-RestMethod -Headers $headers -Uri "https://api.github.com/repos/$Repo/git/ref/heads/$Ref"
+    if ($githubRef.object.sha) {
+      return $githubRef.object.sha
+    }
+  } catch {
+    Write-Warning "Could not determine latest Canvas commit: $($_.Exception.Message)"
+  }
+
+  return "unknown"
+}
 
 if ($MyInvocation.MyCommand.Path) {
   $repoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -35,6 +66,7 @@ if (-not (Test-Path $sourceRoot)) {
   throw "Could not find extensions directory: $sourceRoot"
 }
 
+$sourceCommit = Get-CanvasSourceCommit -RepoRoot $repoRoot -Repo $repo -Ref $ref
 $copilotHome = if ($env:COPILOT_HOME) { $env:COPILOT_HOME } else { Join-Path $HOME ".copilot" }
 $normalizedScope = if ($Scope) { $Scope.ToLowerInvariant() } else { "" }
 
@@ -72,6 +104,15 @@ try {
     }
 
     Copy-Item -Path $_.FullName -Destination $target -Recurse -Force
+    $metadata = [ordered]@{
+      schemaVersion = 1
+      repo = $repo
+      branch = $ref
+      installedCommit = $sourceCommit
+      installedAt = (Get-Date).ToUniversalTime().ToString("o")
+      installScope = $normalizedScope
+    }
+    $metadata | ConvertTo-Json | Set-Content -Path (Join-Path $target ".canvas-install.json") -Encoding utf8
     Write-Host "Installed $($_.Name) -> $target"
   }
 

@@ -8,6 +8,7 @@ import { approveAll } from "@github/copilot-sdk";
 import { joinSession } from "@github/copilot-sdk/extension";
 
 import { createCanvasServer } from "./lib/server.mjs";
+import { checkForCanvasUpdate } from "./lib/update-check.mjs";
 import { createCanvasTools } from "./tools/canvas-tools.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -35,6 +36,7 @@ const session = await joinSession({
   hooks: {
     onSessionStart: async () => {
       console.error("canvas: extension loaded");
+      await checkForCanvasUpdate(extDir);
     },
   },
   tools: createCanvasTools(contentDir, server, onAction),

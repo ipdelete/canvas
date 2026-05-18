@@ -3,6 +3,7 @@ set -euo pipefail
 
 force=0
 scope="${COPILOT_EXTENSION_SCOPE:-}"
+repo="ipdelete/canvas"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -29,6 +30,30 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source_root="$repo_root/extensions"
 temp_root=""
 
+get_source_commit() {
+  if [[ -d "$repo_root/.git" ]] && command -v git >/dev/null 2>&1; then
+    if commit="$(git -C "$repo_root" rev-parse HEAD 2>/dev/null)"; then
+      printf '%s' "$commit"
+      return
+    fi
+  fi
+
+  ref="${COPILOT_CANVAS_REF:-main}"
+  if commit="$(curl -fsSL \
+    -H "Accept: application/vnd.github+json" \
+    -H "User-Agent: copilot-canvas-installer" \
+    "https://api.github.com/repos/$repo/git/ref/heads/$ref" |
+    sed -n 's/.*"sha"[[:space:]]*:[[:space:]]*"\([0-9a-f]\{40\}\)".*/\1/p' |
+    head -n 1)"; then
+    if [[ -n "$commit" ]]; then
+      printf '%s' "$commit"
+      return
+    fi
+  fi
+
+  printf 'unknown'
+}
+
 if [[ ! -d "$source_root" ]]; then
   ref="${COPILOT_CANVAS_REF:-main}"
   temp_root="$(mktemp -d)"
@@ -44,6 +69,8 @@ if [[ ! -d "$source_root" ]]; then
   echo "Could not find extensions directory: $source_root" >&2
   exit 1
 fi
+
+source_commit="$(get_source_commit)"
 
 scope="$(printf '%s' "$scope" | tr '[:upper:]' '[:lower:]')"
 if [[ -z "$scope" ]]; then
@@ -83,6 +110,16 @@ for source in "$source_root"/*; do
 
   rm -rf "$target"
   cp -R "$source" "$target"
+  cat > "$target/.canvas-install.json" <<JSON
+{
+  "schemaVersion": 1,
+  "repo": "$repo",
+  "branch": "${COPILOT_CANVAS_REF:-main}",
+  "installedCommit": "$source_commit",
+  "installedAt": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")",
+  "installScope": "$scope"
+}
+JSON
   echo "Installed $name -> $target"
 done
 
