@@ -55,17 +55,15 @@ Then restart Copilot CLI or run `extensions_reload`.
 
 See [`extensions/canvas/README.md`](extensions/canvas/README.md) for usage details.
 
-## Update checks
+## Self-updates
 
 The installer writes `.canvas-install.json` into each installed extension copy with the source repository, branch, install scope, and installed commit SHA.
 
-When Canvas starts, it compares that installed commit to the latest `main` commit in `ipdelete/canvas` and logs one of:
+When Canvas starts, it compares that installed commit to the latest `main` commit in `ipdelete/canvas`. If the installed copy is stale, Canvas downloads the latest managed files, verifies them against `canvas-manifest.json` SHA-256 hashes, updates the installed copy in place, and asks Copilot CLI to reload extensions via the SDK.
 
-- `canvas: up to date at <sha>`
-- `canvas: update available (<old> -> <new>)`
-- `canvas: update check skipped` if metadata is missing
+Canvas preserves `data/` so generated canvas content is not part of the self-update.
 
-To update an installed copy, re-run the installer with the same scope.
+Set `CANVAS_DISABLE_AUTO_UPDATE=true` before starting Copilot CLI to disable self-updates.
 
 ## Uninstall
 

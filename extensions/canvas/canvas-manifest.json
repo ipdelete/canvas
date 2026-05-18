@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "path": "extension.mjs",
+      "sha256": "28c5b0d19735cd2c3b3c7763bd4f1989bc6c2baec16ed07697475d00e48c7948"
+    },
+    {
+      "path": "package.json",
+      "sha256": "f2ced6871658f468f960197f9838873384dfc51f0e8e37f8903e02cebd2e2042"
+    },
+    {
+      "path": "README.md",
+      "sha256": "c3065538196808f3e9db43618305b2897c945dd46c6962bc8108188583a6a89a"
+    },
+    {
+      "path": "lib/server.mjs",
+      "sha256": "db515812dac824931102e4279304bb96f082c0a7e6134d5bd7b6ec68e1988070"
+    },
+    {
+      "path": "lib/update-check.mjs",
+      "sha256": "8d2fe24eafaffd17fd3c5ad2382f003f3c449b56cf65616f4fa4e4620210b8d1"
+    },
+    {
+      "path": "tools/canvas-tools.mjs",
+      "sha256": "83ff4b5dcc8def1e4b0e7ec2c529e7eb80fca91ae17d9738e4e4c1a6cbeebfac"
+    }
+  ]
+}
