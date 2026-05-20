@@ -1,6 +1,14 @@
 // Canvas Extension — Entry Point
-// Registers canvas tools with the Copilot CLI session.
-// Provides a local HTTP server for displaying HTML canvases in the browser.
+//
+// This file is intentionally small: it wires the Copilot extension SDK to the
+// Canvas tool implementations, creates one local browser server for the
+// session, and performs the self-update check after the extension has joined.
+//
+// Runtime shape:
+//   1. Create a server rooted at data/content.
+//   2. Register canvas_* tools with Copilot CLI.
+//   3. Receive browser-originated actions through the server callback.
+//   4. Check whether the installed extension copy should update itself.
 
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,18 +23,25 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const extDir = resolve(__dirname);
 const contentDir = join(extDir, "data", "content");
 
-// Action queue — user actions from the browser are stored here
-// and can be consumed by the agent via session events
+// Browser pages can call window.canvas.sendAction(...). The HTTP server parses
+// those POSTs and forwards them here. The queue keeps the actions available for
+// future agent-facing consumption, while the ephemeral log gives immediate
+// visibility in the current session without polluting persistent output.
 const actionQueue = [];
 
 function onAction(action) {
   actionQueue.push(action);
-  // Log to session if available
+
+  // The server can receive actions as soon as a page is open. currentSession is
+  // set immediately after joinSession resolves, so guard this log for startup
+  // and teardown races instead of assuming the SDK session is ready.
   if (currentSession) {
     currentSession.log(`Canvas action: ${action.action}`, { ephemeral: true });
   }
 }
 
+// A single server instance is shared by every canvas in the session. Individual
+// canvas tools track per-canvas state, but the HTTP/SSE plumbing lives here.
 const server = createCanvasServer(contentDir, onAction);
 
 let currentSession = null;
@@ -35,11 +50,17 @@ async function logToSession(session, message, options = {}) {
   try {
     await session.log(message, options);
   } catch {
+    // If SDK logging fails, keep the message visible somewhere. This is most
+    // likely during startup/shutdown or when the extension host is already
+    // recovering from another failure.
     console.error(message);
   }
 }
 
 function scheduleExtensionReload(session) {
+  // Reloading immediately from inside extension startup can race with the SDK
+  // finishing the current registration cycle. A tiny delay lets the update log
+  // flush and keeps reload as a separate event.
   setTimeout(() => {
     void session.rpc.extensions.reload().catch(async (error) => {
       await logToSession(
@@ -51,6 +72,9 @@ function scheduleExtensionReload(session) {
   }, 100);
 }
 
+// approveAll is appropriate here because these are local, deterministic tools:
+// they write to the extension content directory, run a local-only HTTP server,
+// and open the generated URL in the user's browser.
 const session = await joinSession({
   onPermissionRequest: approveAll,
   tools: createCanvasTools(contentDir, server, onAction),
@@ -58,6 +82,9 @@ const session = await joinSession({
 
 currentSession = session;
 
+// Self-update runs after the extension is usable. If GitHub is unavailable or
+// the install metadata is incomplete, users still get the currently installed
+// Canvas tools instead of losing the extension at startup.
 const updateResult = await checkAndApplyCanvasUpdate(extDir);
 if (updateResult.status === "updated") {
   await logToSession(
@@ -65,6 +92,9 @@ if (updateResult.status === "updated") {
     `${updateResult.message} Reloading Copilot CLI extensions to activate the update.`,
     { level: "warning" },
   );
+  // Updated files are on disk now, but the current process is still executing
+  // the old modules. Reload Copilot CLI extensions so the next extension host
+  // process imports the freshly written files.
   scheduleExtensionReload(session);
 } else if (updateResult.status === "failed") {
   await logToSession(session, updateResult.message, { level: "error" });

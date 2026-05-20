@@ -3,19 +3,19 @@
   "files": [
     {
       "path": "README.md",
-      "sha256": "3753f4a2d910689bda60e1a470b11de9f509a7d08e6ba7119e08a4e2ec09d4f9"
+      "sha256": "03d095579496e4890f1f0db335557869ac3927077f4e1f5f939af0aed9980f57"
     },
     {
       "path": "extension.mjs",
-      "sha256": "28c5b0d19735cd2c3b3c7763bd4f1989bc6c2baec16ed07697475d00e48c7948"
+      "sha256": "1c6fc88e7f91728e07bbc9e6d8d9f4c1e13c10c7d7c3f3f5fa6ae62a549aab99"
     },
     {
       "path": "lib/server.mjs",
-      "sha256": "bc92a5527e0e5cc59957e387ddb92681a566683aff1d29740ea68842654be223"
+      "sha256": "4403c09a20215a20f94098e70bf866370d04fc38f918971b73c2334a0356e976"
     },
     {
       "path": "lib/update-check.mjs",
-      "sha256": "7feb43c6b40471ed724f5b8883a84c29112c7af17eb58193fad55ec01eb1bb6e"
+      "sha256": "147ca44eb4fa302f4f180244751e41c83c50286642d839ac0de8dab1393f059f"
     },
     {
       "path": "package.json",
@@ -23,7 +23,7 @@
     },
     {
       "path": "tools/canvas-tools.mjs",
-      "sha256": "4272fbe47c45d3afb2fbb8a749ddfbc1c2218eb9d1fe2a4791d29cf1fc7e73fd"
+      "sha256": "2fb4826b656dbe8118f3e5fac38d6f574b6647c65cbdbb19d2fd54f4bbabb462"
     }
   ]
 }

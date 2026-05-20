@@ -3,9 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "vitest run tests"
+    "test": "vitest run tests",
+    "test:coverage": "vitest run tests --coverage"
   },
   "devDependencies": {
+    "@vitest/coverage-v8": "^4.1.7",
     "vitest": "^4.1.6"
   }
 }
