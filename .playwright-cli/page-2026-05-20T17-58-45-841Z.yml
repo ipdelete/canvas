@@ -1,0 +1,12 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - generic [ref=e4]: MODE BEAM | PARTICLES 183 | HITS 0
+    - generic [ref=e5]: 1 beam · 2 gravity · 3 orbit · 4 explode · space clear · drag/click = chaos
+    - button "BEAM" [ref=e6]
+    - button "GRAVITY" [ref=e7]
+    - button "ORBIT" [ref=e8]
+    - button "EXPLODE" [ref=e9]
+    - button "CLEAR" [ref=e10]
+  - generic:
+    - text: LASER
+    - text: SANDBOX

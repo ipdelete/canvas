@@ -71,7 +71,8 @@ This POSTs to the extension's local server, which routes it into the agent sessi
 .github/extensions/canvas/
 ├── extension.mjs           # Entry point
 ├── lib/
-│   └── server.mjs          # HTTP server + SSE + action endpoint
+│   ├── server.mjs          # HTTP server + SSE + action endpoint
+│   └── html-document.mjs   # HTML fragment/document normalization
 ├── tools/
 │   └── canvas-tools.mjs    # canvas_show, canvas_update, canvas_close, canvas_list
 ├── data/

@@ -54,6 +54,7 @@ Then restart Copilot CLI or run `extensions_reload`.
 - `canvas` - display and update local browser canvases from Copilot CLI.
 
 See [`extensions/canvas/README.md`](extensions/canvas/README.md) for usage details.
+For a step-by-step beginner guide, see [`docs/README.md`](docs/README.md).
 
 ## Self-updates
 

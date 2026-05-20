@@ -9,6 +9,8 @@ import { writeFileSync, readFileSync, mkdirSync, existsSync, statSync, readdirSy
 import { extname, isAbsolute, join, relative, resolve } from "node:path";
 import { execFile } from "node:child_process";
 
+import { prepareCanvasHtml } from "../lib/html-document.mjs";
+
 const isWindows = process.platform === "win32";
 
 // Canvas names become both user-visible identifiers and filenames. Keep them
@@ -140,30 +142,11 @@ export function createCanvasTools(contentDir, server, onAction) {
           }
           writeContent(contentDir, filename, source.html);
         } else {
-          let html = args.html;
-
-          // Agents often emit fragments ("<div>...</div>") instead of complete
-          // documents. Wrap those fragments so the browser gets charset,
-          // viewport, and title metadata consistently.
-          if (!html.toLowerCase().includes("<!doctype") && !html.toLowerCase().includes("<html")) {
-            const title = args.title || args.name;
-            html = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${title}</title>
-</head>
-<body>
-${html}
-</body>
-</html>`;
-          } else if (args.title && !html.toLowerCase().includes("<title>")) {
-            // If the caller provided a full document but forgot a title, inject
-            // one into the existing head rather than wrapping the whole page.
-            html = html.replace("</head>", `  <title>${args.title}</title>\n</head>`);
-          }
-
+          const html = prepareCanvasHtml(args.html, {
+            fallbackTitle: args.name,
+            title: args.title,
+            injectTitle: true,
+          });
           writeContent(contentDir, filename, html);
         }
 
@@ -224,24 +207,10 @@ ${html}
           return `Error: canvas '${args.name}' not found. Use canvas_show to create it first.`;
         }
 
-        let html = args.html;
-        // Keep fragment handling consistent with canvas_show so callers can use
-        // the same HTML style for initial render and subsequent refreshes.
-        if (!html.toLowerCase().includes("<!doctype") && !html.toLowerCase().includes("<html")) {
-          const title = args.title || args.name;
-          html = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${title}</title>
-</head>
-<body>
-${html}
-</body>
-</html>`;
-        }
-
+        const html = prepareCanvasHtml(args.html, {
+          fallbackTitle: args.name,
+          title: args.title,
+        });
         writeContent(contentDir, existing.filename, html);
         // The browser bridge listens for this message and reloads the page,
         // causing the no-store static response to fetch the newly written HTML.
