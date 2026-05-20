@@ -1,6 +1,7 @@
 node_modules/
 npm-debug.log*
 coverage/
+.playwright-cli/
 
 extensions/*/data/content/*
 !extensions/*/data/content/.gitkeep
