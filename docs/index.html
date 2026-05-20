@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Canvas Granny Rescue Guide</title>
+  <meta name="description" content="A dramatic, coupon-powered guide to rescuing Granny from BIOS and getting Canvas running.">
+  <style>
+    :root {
+      --sun: #ffb703;
+      --sun-hot: #fb8500;
+      --night: #15110a;
+      --earth: #7f4f24;
+      --leaf: #2d6a4f;
+      --cream: #fff4d6;
+      --paper: #fffaf0;
+      --danger: #d62828;
+      --ink: #271a10;
+      --shadow: rgba(32, 17, 4, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: ui-rounded, "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(255, 244, 214, 0.9) 0 8rem, transparent 8.2rem),
+        radial-gradient(circle at 80% -10%, rgba(255, 183, 3, 0.9) 0 18rem, transparent 18.5rem),
+        linear-gradient(180deg, #ffdd78 0%, #f8b84e 32%, #d77b2a 68%, #5f3316 100%);
+      line-height: 1.6;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(110deg, transparent 0 8%, rgba(255,255,255,0.16) 8% 9%, transparent 9% 18%),
+        repeating-linear-gradient(90deg, rgba(39,26,16,0.04) 0 2px, transparent 2px 9px);
+      mix-blend-mode: soft-light;
+    }
+
+    a {
+      color: #7a2600;
+      font-weight: 800;
+    }
+
+    .hero {
+      min-height: 92vh;
+      display: grid;
+      place-items: center;
+      padding: 4rem 1.25rem 7rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 10rem;
+      background:
+        radial-gradient(ellipse at 8% 100%, #241407 0 16%, transparent 16.5%),
+        radial-gradient(ellipse at 32% 100%, #241407 0 22%, transparent 22.5%),
+        radial-gradient(ellipse at 62% 100%, #241407 0 18%, transparent 18.5%),
+        radial-gradient(ellipse at 86% 100%, #241407 0 26%, transparent 26.5%);
+      opacity: 0.95;
+    }
+
+    .hero-card {
+      width: min(1120px, 100%);
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: 2rem;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: center;
+      padding: clamp(1.25rem, 4vw, 3rem);
+      border: 4px solid rgba(39, 26, 16, 0.86);
+      border-radius: 2rem;
+      background: rgba(255, 250, 240, 0.78);
+      box-shadow: 0 2rem 5rem var(--shadow), inset 0 0 0 8px rgba(255, 183, 3, 0.28);
+      backdrop-filter: blur(8px);
+    }
+
+    .kicker {
+      display: inline-flex;
+      gap: 0.5rem;
+      align-items: center;
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      background: var(--night);
+      color: var(--cream);
+      font-size: 0.9rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    h1 {
+      margin: 1rem 0;
+      font-size: clamp(3rem, 9vw, 7.8rem);
+      line-height: 0.88;
+      letter-spacing: -0.07em;
+      text-transform: uppercase;
+    }
+
+    h1 span {
+      display: block;
+      color: var(--danger);
+      text-shadow: 0.05em 0.05em 0 var(--sun);
+    }
+
+    .tagline {
+      max-width: 42rem;
+      font-size: clamp(1.25rem, 2.2vw, 1.8rem);
+      font-weight: 800;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      margin-top: 2rem;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 3.25rem;
+      padding: 0.85rem 1.2rem;
+      border: 3px solid var(--night);
+      border-radius: 999px;
+      color: var(--night);
+      background: var(--sun);
+      text-decoration: none;
+      box-shadow: 0 0.45rem 0 var(--night);
+      transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .button:hover {
+      transform: translateY(0.2rem);
+      box-shadow: 0 0.25rem 0 var(--night);
+    }
+
+    .button.secondary {
+      background: var(--paper);
+    }
+
+    .stage {
+      min-height: 26rem;
+      display: grid;
+      place-items: center;
+      position: relative;
+      padding: 2rem;
+      border-radius: 1.5rem;
+      background:
+        radial-gradient(circle at center, rgba(255,244,214,0.95) 0 0.65rem, transparent 0.7rem),
+        linear-gradient(160deg, rgba(45,106,79,0.15), rgba(127,79,36,0.24));
+      border: 3px dashed rgba(39, 26, 16, 0.35);
+    }
+
+    .sun-disc {
+      width: min(20rem, 70vw);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle, #fff4d6 0 28%, #ffb703 29% 60%, #fb8500 61% 100%);
+      box-shadow: 0 0 0 1rem rgba(255, 183, 3, 0.22), 0 1.4rem 2.5rem rgba(39, 26, 16, 0.28);
+      transform: rotate(-5deg);
+      text-align: center;
+      font-size: clamp(4rem, 12vw, 7rem);
+    }
+
+    .coupon {
+      position: absolute;
+      padding: 0.55rem 0.75rem;
+      border: 2px dashed var(--night);
+      border-radius: 0.75rem;
+      background: var(--paper);
+      font-weight: 900;
+      box-shadow: 0 0.6rem 1rem rgba(39,26,16,0.16);
+    }
+
+    .coupon.one { top: 9%; left: 6%; transform: rotate(-12deg); }
+    .coupon.two { right: 8%; top: 22%; transform: rotate(10deg); }
+    .coupon.three { bottom: 10%; left: 18%; transform: rotate(7deg); }
+    .coupon.four { bottom: 18%; right: 5%; transform: rotate(-7deg); }
+
+    .cat {
+      position: absolute;
+      right: 12%;
+      bottom: 5%;
+      font-size: clamp(3rem, 8vw, 5.5rem);
+      filter: drop-shadow(0 0.8rem 0.3rem rgba(39,26,16,0.25));
+    }
+
+    main {
+      position: relative;
+      z-index: 2;
+      margin: -4rem auto 0;
+      padding: 0 1rem 4rem;
+      width: min(1120px, 100%);
+    }
+
+    .panel {
+      margin: 1.2rem 0;
+      padding: clamp(1.25rem, 3vw, 2rem);
+      border: 3px solid var(--night);
+      border-radius: 1.5rem;
+      background: var(--paper);
+      box-shadow: 0 0.9rem 0 rgba(39, 26, 16, 0.85);
+    }
+
+    .panel.hot {
+      background: linear-gradient(135deg, #fff4d6, #ffd166);
+    }
+
+    .scene-title {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      margin: 0 0 0.75rem;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 3rem;
+      min-height: 3rem;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      color: var(--cream);
+      background: var(--danger);
+      font-weight: 1000;
+      box-shadow: 0 0.25rem 0 var(--night);
+    }
+
+    .callout {
+      margin: 1rem 0;
+      padding: 1rem 1.1rem;
+      border-left: 0.5rem solid var(--danger);
+      border-radius: 1rem;
+      background: #fff0bd;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .mini-card {
+      padding: 1rem;
+      border: 2px solid rgba(39,26,16,0.25);
+      border-radius: 1rem;
+      background: rgba(255,255,255,0.55);
+    }
+
+    pre {
+      overflow-x: auto;
+      padding: 1rem;
+      border: 3px solid var(--night);
+      border-radius: 1rem;
+      color: #fff7d6;
+      background: #191006;
+      box-shadow: inset 0 0 0 2px rgba(255,183,3,0.25);
+    }
+
+    code {
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 0.95em;
+    }
+
+    .tools {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 1rem;
+      box-shadow: 0 0 0 3px var(--night);
+    }
+
+    .tools th,
+    .tools td {
+      padding: 0.8rem;
+      border-bottom: 2px solid rgba(39,26,16,0.18);
+      text-align: left;
+    }
+
+    .tools th {
+      background: var(--night);
+      color: var(--cream);
+    }
+
+    .tools tr:nth-child(even) td {
+      background: rgba(255, 183, 3, 0.16);
+    }
+
+    .finale {
+      text-align: center;
+      color: var(--cream);
+      background:
+        radial-gradient(circle at 50% 0, rgba(255,183,3,0.45), transparent 30%),
+        #1d1207;
+    }
+
+    .finale .scene-title {
+      justify-content: center;
+      color: var(--sun);
+      text-shadow: 0.08em 0.08em 0 #000;
+    }
+
+    .finale p {
+      max-width: 48rem;
+      margin-inline: auto;
+      font-size: 1.25rem;
+    }
+
+    .paw {
+      display: inline-block;
+      animation: bounce 1.8s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0) rotate(-5deg); }
+      50% { transform: translateY(-0.35rem) rotate(5deg); }
+    }
+
+    @media (max-width: 820px) {
+      .hero-card,
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding-top: 1rem;
+      }
+
+      main {
+        margin-top: -2.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <section class="hero-card" aria-labelledby="title">
+      <div>
+        <span class="kicker">Localhost safari • Coupon emergency • BIOS rescue</span>
+        <h1 id="title">Granny Needs <span>Canvas</span></h1>
+        <p class="tagline">A dramatic field guide for the day the cat stomps F12, Granny lands in boot-menu country, and the coupons must still be found before supper.</p>
+        <div class="hero-actions">
+          <a class="button" href="#rescue">Start the rescue</a>
+          <a class="button secondary" href="#install">Install Canvas</a>
+          <a class="button secondary" href="https://github.com/ipdelete/canvas">GitHub repo</a>
+        </div>
+      </div>
+      <div class="stage" aria-label="A bright coupon safari illustration">
+        <div class="sun-disc" aria-hidden="true">🦁</div>
+        <div class="coupon one">50¢ beans</div>
+        <div class="coupon two">BOGO soup</div>
+        <div class="coupon three">2-for-1 tea</div>
+        <div class="coupon four">cat food?</div>
+        <div class="cat" aria-hidden="true">🐈‍⬛</div>
+      </div>
+    </section>
+  </header>
+
+  <main>
+    <section class="panel hot" id="rescue">
+      <h2 class="scene-title"><span class="badge">1</span> The cat has summoned the BIOS</h2>
+      <p>The phone rings. Granny says the computer is showing <strong>BIOS</strong>, <strong>UEFI</strong>, <strong>Boot Menu</strong>, or some other cursed startup language. The cat looks innocent. The cat is lying.</p>
+      <div class="callout">Do not change settings. We are not re-ordering boot devices today. We are leaving the badlands.</div>
+      <ol>
+        <li>Look for <strong>Exit</strong>, <strong>Quit</strong>, <strong>Discard Changes</strong>, <strong>Continue</strong>, or <strong>Continue Boot</strong>.</li>
+        <li>Choose the option that exits <strong>without saving changes</strong>.</li>
+        <li>If the screen is too weird, hold the power button until the computer turns off, wait 10 seconds, then turn it back on.</li>
+      </ol>
+      <p>The mission is simple: normal desktop first, coupon kingdom second.</p>
+    </section>
+
+    <section class="panel">
+      <h2 class="scene-title"><span class="badge">2</span> Explain Canvas before the tea gets cold</h2>
+      <p>Say this and nothing more:</p>
+      <div class="callout">Canvas lets Copilot open a big local browser page when tiny terminal words are not enough.</div>
+      <div class="grid">
+        <div class="mini-card"><strong>Good:</strong> grocery coupons in giant text.</div>
+        <div class="mini-card"><strong>Good:</strong> printable store checklist.</div>
+        <div class="mini-card"><strong>Good:</strong> sort coupons by aisle.</div>
+        <div class="mini-card"><strong>Not needed:</strong> a lecture about HTTP servers.</div>
+      </div>
+    </section>
+
+    <section class="panel hot" id="install">
+      <h2 class="scene-title"><span class="badge">3</span> Install the coupon chariot</h2>
+      <p>Open a terminal. Tell Granny this is the wizard spell and she is doing great.</p>
+      <h3>Windows</h3>
+      <pre><code>irm https://raw.githubusercontent.com/ipdelete/canvas/main/install.ps1 | iex</code></pre>
+      <h3>macOS or Linux</h3>
+      <pre><code>bash -c "$(curl -fsSL https://raw.githubusercontent.com/ipdelete/canvas/main/install.sh)"</code></pre>
+      <p>Choose <strong>user-scoped</strong> if Granny should have Canvas everywhere. Then restart Copilot CLI, or ask it:</p>
+      <pre><code>reload extensions</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2 class="scene-title"><span class="badge">4</span> Prove it works with coupons</h2>
+      <p>Granny does not care about repository dashboards. Granny wants coupons.</p>
+      <pre><code>Find today's best grocery coupons and show them in a big easy-to-read page.</code></pre>
+      <p>Or go full refrigerator-door operations center:</p>
+      <pre><code>Make me a printable coupon checklist for the store.</code></pre>
+      <p>If all goes well, Microsoft Edge opens a local Canvas page. If Granny smiles, you have achieved production readiness.</p>
+    </section>
+
+    <section class="panel hot">
+      <h2 class="scene-title"><span class="badge">5</span> Make it bigger</h2>
+      <p>Granny squints at the screen and delivers the requirement:</p>
+      <div class="callout">"Make it bigger and easier to read."</div>
+      <p>That's what she said. Canvas can let Copilot update the same page with larger text, louder headings, and fewer tiny little nonsense words.</p>
+      <pre><code>Sort the coupons by store aisle.</code></pre>
+      <p>The page refreshes. Granny does not mash F5. The cat does not get a vote.</p>
+    </section>
+
+    <section class="panel">
+      <h2 class="scene-title"><span class="badge">6</span> Secret tool names for the driveway mechanic</h2>
+      <table class="tools">
+        <thead>
+          <tr><th>Tool</th><th>What it does</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>canvas_show</code></td><td>Opens a new browser page with HTML content.</td></tr>
+          <tr><td><code>canvas_update</code></td><td>Refreshes an open Canvas page with new content.</td></tr>
+          <tr><td><code>canvas_close</code></td><td>Closes one Canvas page, or all of them.</td></tr>
+          <tr><td><code>canvas_list</code></td><td>Shows which Canvas pages are open.</td></tr>
+          <tr><td><code>canvas_library</code></td><td>Lists saved Canvas pages on disk.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel hot">
+      <h2 class="scene-title"><span class="badge">7</span> If the browser does not roar</h2>
+      <ol>
+        <li>Restart Copilot CLI.</li>
+        <li>Ask Copilot CLI to <code>reload extensions</code>.</li>
+        <li>Ask Copilot CLI to <code>list open canvases</code>.</li>
+        <li>Make sure Microsoft Edge is installed.</li>
+        <li>If Copilot prints a link starting with <code>http://127.0.0.1:</code>, paste it into a browser.</li>
+      </ol>
+      <p><code>127.0.0.1</code> means "this computer." Local. Cozy. Not a public website. Granny-safe.</p>
+    </section>
+
+    <section class="panel">
+      <h2 class="scene-title"><span class="badge">8</span> Stop the parade</h2>
+      <p>Tell Copilot:</p>
+      <pre><code>close all canvases</code></pre>
+      <p>Or use the tool name:</p>
+      <pre><code>canvas_close name=all</code></pre>
+      <p>Closing the browser tab is also acceptable field procedure.</p>
+    </section>
+
+    <section class="panel finale">
+      <h2 class="scene-title">Final driveway speech <span class="paw">🐾</span></h2>
+      <p>"If the weird startup screen comes back, exit without saving. If you need coupons, ask Copilot to show them big. If the cat touches the keyboard again, call me before touching the BIOS."</p>
+      <p><strong>The dude abides.</strong></p>
+    </section>
+  </main>
+</body>
+</html>
