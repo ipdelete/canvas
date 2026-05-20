@@ -1,6 +1,6 @@
 // Canvas tools — canvas_show, canvas_update, canvas_close
 
-import { writeFileSync, readFileSync, mkdirSync, existsSync, statSync } from "node:fs";
+import { writeFileSync, readFileSync, mkdirSync, existsSync, statSync, readdirSync } from "node:fs";
 import { extname, isAbsolute, join, relative, resolve } from "node:path";
 import { execFile } from "node:child_process";
 
@@ -278,6 +278,36 @@ ${html}
           : "Server not running";
 
         return `${lines.join("\n")}\n\n${status}`;
+      },
+    },
+    {
+      name: "canvas_library",
+      description:
+        "List canvas HTML files saved on disk in the content directory. " +
+        "Includes shipped canvases (like repo-browser) and any previously created canvases. " +
+        "Use this to discover available canvases that can be opened with canvas_show.",
+      parameters: { type: "object", properties: {} },
+      handler: async () => {
+        if (!existsSync(contentDir)) {
+          return "No canvases on disk (content directory does not exist).";
+        }
+
+        const entries = readdirSync(contentDir)
+          .filter((name) => name.toLowerCase().endsWith(".html") || name.toLowerCase().endsWith(".htm"))
+          .sort();
+
+        if (entries.length === 0) {
+          return "No canvases on disk.";
+        }
+
+        const lines = entries.map((filename) => {
+          const name = filename.replace(/\.html?$/i, "");
+          const path = resolveContentPath(contentDir, filename);
+          const open = openCanvases.has(name) ? " (open)" : "";
+          return `• **${name}**${open} — ${path}`;
+        });
+
+        return `${lines.join("\n")}\n\nOpen one with: canvas_show name=<name> file=<path>`;
       },
     },
   ];

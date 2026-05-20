@@ -3,3 +3,4 @@ npm-debug.log*
 
 extensions/*/data/content/*
 !extensions/*/data/content/.gitkeep
+!extensions/*/data/content/repo-browser.html

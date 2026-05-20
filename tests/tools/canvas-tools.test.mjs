@@ -57,6 +57,21 @@ describe("canvas tools", () => {
     await expect(show.handler({ name: "from-html", file: htmlPath, open_browser: false }))
       .resolves.toMatch(/Canvas \*\*from-html\*\* is live/);
   });
+
+  it("lists canvas html files on disk via canvas_library", async () => {
+    const contentDir = mkdtempSync(join(tmpdir(), "canvas-tools-"));
+    writeFileSync(join(contentDir, "repo-browser.html"), "<html></html>");
+    writeFileSync(join(contentDir, "scratch.html"), "<html></html>");
+    writeFileSync(join(contentDir, "ignore-me.txt"), "not html");
+
+    const tools = createCanvasTools(contentDir, createServerStub(), vi.fn());
+    const library = getTool(tools, "canvas_library");
+    const result = await library.handler({});
+
+    expect(result).toContain("repo-browser");
+    expect(result).toContain("scratch");
+    expect(result).not.toContain("ignore-me");
+  });
 });
 
 function createServerStub() {

@@ -52,6 +52,7 @@ No websockets. SSE for push, HTTP POST for back-channel.
 | `canvas_update` | Update an existing canvas (auto-reloads via SSE) |
 | `canvas_close` | Close a canvas; stops server if none remain |
 | `canvas_list` | List all open canvases with URLs |
+| `canvas_library` | List canvas HTML files saved on disk (shipped + previously created) |
 
 ## Back-Channel (Browser → Agent)
 

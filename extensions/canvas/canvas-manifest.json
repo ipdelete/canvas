@@ -3,7 +3,7 @@
   "files": [
     {
       "path": "README.md",
-      "sha256": "c3065538196808f3e9db43618305b2897c945dd46c6962bc8108188583a6a89a"
+      "sha256": "3753f4a2d910689bda60e1a470b11de9f509a7d08e6ba7119e08a4e2ec09d4f9"
     },
     {
       "path": "extension.mjs",
@@ -23,7 +23,7 @@
     },
     {
       "path": "tools/canvas-tools.mjs",
-      "sha256": "a4280c4d966c2809c50cf0923874ea5338b5ac13805723481dea9ccc5ed864e1"
+      "sha256": "4272fbe47c45d3afb2fbb8a749ddfbc1c2218eb9d1fe2a4791d29cf1fc7e73fd"
     }
   ]
 }
