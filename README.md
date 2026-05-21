@@ -52,9 +52,26 @@ Then restart Copilot CLI or run `extensions_reload`.
 ## Extensions
 
 - `canvas` - display and update local browser canvases from Copilot CLI.
+- `pi/canvas.ts` - Pi coding agent adapter for the same Canvas browser tools.
 
-See [`extensions/canvas/README.md`](extensions/canvas/README.md) for usage details.
+See [`extensions/canvas/README.md`](extensions/canvas/README.md) for Copilot usage details.
 For a step-by-step beginner guide, see [`docs/README.md`](docs/README.md).
+
+## Pi install
+
+Canvas can also be loaded as a Pi package without changing the Copilot extension layout:
+
+```bash
+pi install git:github.com/ipdelete/canvas
+```
+
+Or try it for a single Pi run:
+
+```bash
+pi -e git:github.com/ipdelete/canvas
+```
+
+The Pi adapter registers `canvas_show`, `canvas_update`, `canvas_close`, `canvas_list`, `canvas_library`, and `canvas_actions` using Pi's extension API. Browser content is served from the existing `extensions/canvas/data/content` directory by default. Set `PI_CANVAS_CONTENT_DIR=/absolute/path` to use a different content directory.
 
 ## Self-updates
 

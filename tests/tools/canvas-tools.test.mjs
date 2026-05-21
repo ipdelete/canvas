@@ -60,7 +60,7 @@ describe("canvas tools", () => {
     expect(written).toContain("<h1>Hello</h1>");
     await expect(list.handler({})).resolves.toContain("daily-report");
     expect(server.start).toHaveBeenCalledOnce();
-    expect(execFileMock).toHaveBeenCalledWith("open", ["-a", "Microsoft Edge", "http://127.0.0.1:43210/daily-report.html"], expect.any(Function));
+    expectBrowserOpened("http://127.0.0.1:43210/daily-report.html");
   });
 
   it("uses an already-running server port without starting again", async () => {
@@ -238,6 +238,21 @@ function createServerStub({ port = 0, running = true } = {}) {
     stop: vi.fn(async () => undefined),
     isRunning: vi.fn(() => running),
   };
+}
+
+function expectBrowserOpened(url) {
+  const expectedCommand = process.platform === "win32"
+    ? "cmd.exe"
+    : process.platform === "darwin"
+      ? "open"
+      : "xdg-open";
+  const expectedArgs = process.platform === "win32"
+    ? ["/c", "start", "", "msedge", url]
+    : process.platform === "darwin"
+      ? ["-a", "Microsoft Edge", url]
+      : [url];
+
+  expect(execFileMock).toHaveBeenCalledWith(expectedCommand, expectedArgs, expect.any(Function));
 }
 
 function getTool(tools, name) {

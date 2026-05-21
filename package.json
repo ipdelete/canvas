@@ -2,6 +2,14 @@
   "name": "copilot-cli-canvas-extension",
   "private": true,
   "type": "module",
+  "keywords": [
+    "pi-package"
+  ],
+  "pi": {
+    "extensions": [
+      "./pi/canvas.ts"
+    ]
+  },
   "scripts": {
     "test": "vitest run tests",
     "test:coverage": "vitest run tests --coverage"
@@ -9,5 +17,17 @@
   "devDependencies": {
     "@vitest/coverage-v8": "^4.1.7",
     "vitest": "^4.1.6"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "typebox": "*"
+  },
+  "peerDependenciesMeta": {
+    "@earendil-works/pi-coding-agent": {
+      "optional": true
+    },
+    "typebox": {
+      "optional": true
+    }
   }
 }
