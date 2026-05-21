@@ -3,11 +3,11 @@
   "files": [
     {
       "path": "README.md",
-      "sha256": "bff71e1baa183483f98b62b34d6d11962a338666a6939a9e11f7cbca464843df"
+      "sha256": "d2ef638b1f2b4e25f6812041ba98c264cd1a0b1ae36499257266be940b53010a"
     },
     {
       "path": "extension.mjs",
-      "sha256": "ec2465ed9c36bc139ebdf09291612efa1c85236265e88a469611c0b7334b441c"
+      "sha256": "d52496a8c02dbe38931b65fd03b35f4eb514ba57f15239927652ddd843910f27"
     },
     {
       "path": "lib/server.mjs",

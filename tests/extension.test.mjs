@@ -132,6 +132,36 @@ describe("canvas extension entrypoint", () => {
     expect(session.log).toHaveBeenCalledWith("Canvas action: prompt", { ephemeral: true });
   });
 
+  it("prefixes prompt browser actions with a source tag when provided", async () => {
+    const { session, tools } = await importExtensionWithUpdate({
+      status: "current",
+      message: "canvas: up to date at abc1234",
+    });
+    const show = getTool(tools, "canvas_show");
+    const close = getTool(tools, "canvas_close");
+    const result = await show.handler({
+      name: "tagged-prompt-action",
+      html: "<button>Prompt</button>",
+      open_browser: false,
+    });
+    const url = result.match(/http:\/\/127\.0\.0\.1:\d+\/tagged-prompt-action\.html/)?.[0];
+
+    expect(url).toBeTruthy();
+    await expect(fetch(new URL("/_action", url), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "prompt",
+        data: { prompt: "hi", source: "canvas-chat" },
+      }),
+    })).resolves.toMatchObject({ status: 200 });
+    await close.handler({ name: "all" });
+
+    await vi.waitFor(() => {
+      expect(session.send).toHaveBeenCalledWith({ prompt: "[from-canvas:canvas-chat] hi" });
+    });
+  });
+
   it("logs invalid prompt browser actions without sending a session prompt", async () => {
     const { session, tools } = await importExtensionWithUpdate({
       status: "current",

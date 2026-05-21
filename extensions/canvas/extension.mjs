@@ -37,6 +37,15 @@ function promptFromAction(action) {
     return "";
   }
 
+  // Optional source tag lets the agent reliably tell a canvas-originated prompt
+  // apart from one the user typed in the terminal. Kept as a short, plain-text
+  // prefix so it survives any markdown rendering and shows up verbatim in the
+  // model's view of the user turn.
+  const source = action?.data?.source;
+  if (typeof source === "string" && source.trim().length > 0) {
+    return `[from-canvas:${source.trim()}] ${prompt}`;
+  }
+
   return prompt;
 }
 

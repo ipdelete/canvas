@@ -75,6 +75,15 @@ canvas.sendAction("prompt", {
 
 The Copilot extension validates that `data.prompt` is a non-empty string before forwarding it to the active session.
 
+You can also pass `data.source` to tag where the prompt came from. When set, the extension prefixes the prompt with `[from-canvas:<source>]` so the agent can tell canvas-originated turns apart from terminal input:
+
+```js
+canvas.sendAction("prompt", {
+  prompt: "hi",
+  source: "canvas-chat"
+});
+```
+
 ## File Structure
 
 ```
