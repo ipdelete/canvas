@@ -104,6 +104,65 @@ describe("canvas extension entrypoint", () => {
     expect(session.log).toHaveBeenCalledWith("Canvas action: clicked", { ephemeral: true });
   });
 
+  it("sends prompt browser actions back into the Copilot session", async () => {
+    const { session, tools } = await importExtensionWithUpdate({
+      status: "current",
+      message: "canvas: up to date at abc1234",
+    });
+    const show = getTool(tools, "canvas_show");
+    const close = getTool(tools, "canvas_close");
+    const result = await show.handler({
+      name: "prompt-action",
+      html: "<button>Prompt</button>",
+      open_browser: false,
+    });
+    const url = result.match(/http:\/\/127\.0\.0\.1:\d+\/prompt-action\.html/)?.[0];
+
+    expect(url).toBeTruthy();
+    await expect(fetch(new URL("/_action", url), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "prompt", data: { prompt: "Say hello from Canvas." } }),
+    })).resolves.toMatchObject({ status: 200 });
+    await close.handler({ name: "all" });
+
+    await vi.waitFor(() => {
+      expect(session.send).toHaveBeenCalledWith({ prompt: "Say hello from Canvas." });
+    });
+    expect(session.log).toHaveBeenCalledWith("Canvas action: prompt", { ephemeral: true });
+  });
+
+  it("logs invalid prompt browser actions without sending a session prompt", async () => {
+    const { session, tools } = await importExtensionWithUpdate({
+      status: "current",
+      message: "canvas: up to date at abc1234",
+    });
+    const show = getTool(tools, "canvas_show");
+    const close = getTool(tools, "canvas_close");
+    const result = await show.handler({
+      name: "invalid-prompt-action",
+      html: "<button>Prompt</button>",
+      open_browser: false,
+    });
+    const url = result.match(/http:\/\/127\.0\.0\.1:\d+\/invalid-prompt-action\.html/)?.[0];
+
+    expect(url).toBeTruthy();
+    await expect(fetch(new URL("/_action", url), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "prompt", data: { prompt: "" } }),
+    })).resolves.toMatchObject({ status: 200 });
+    await close.handler({ name: "all" });
+
+    await vi.waitFor(() => {
+      expect(session.log).toHaveBeenCalledWith(
+        "Canvas prompt action ignored: data.prompt must be a non-empty string.",
+        { level: "warning" },
+      );
+    });
+    expect(session.send).not.toHaveBeenCalled();
+  });
+
   it("queues browser actions that arrive before the SDK session is ready", async () => {
     const session = {
       log: vi.fn(async () => undefined),
@@ -141,6 +200,7 @@ async function importExtensionWithUpdate(updateResult, sessionOverrides = {}, be
 
   const session = {
     log: vi.fn(async () => undefined),
+    send: vi.fn(async () => "message-id"),
     rpc: { extensions: { reload: vi.fn(async () => undefined) } },
     ...sessionOverrides,
   };

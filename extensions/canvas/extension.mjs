@@ -29,6 +29,17 @@ const contentDir = join(extDir, "data", "content");
 // visibility in the current session without polluting persistent output.
 const actionQueue = [];
 
+function promptFromAction(action) {
+  if (action?.action !== "prompt") return null;
+
+  const prompt = action?.data?.prompt;
+  if (typeof prompt !== "string" || prompt.trim().length === 0) {
+    return "";
+  }
+
+  return prompt;
+}
+
 function onAction(action) {
   actionQueue.push(action);
 
@@ -37,6 +48,20 @@ function onAction(action) {
   // and teardown races instead of assuming the SDK session is ready.
   if (currentSession) {
     currentSession.log(`Canvas action: ${action.action}`, { ephemeral: true });
+    const prompt = promptFromAction(action);
+    if (prompt === "") {
+      void logToSession(
+        currentSession,
+        "Canvas prompt action ignored: data.prompt must be a non-empty string.",
+        { level: "warning" },
+      );
+    } else if (prompt) {
+      void currentSession.send({ prompt }).catch((error) => {
+        void logToSession(currentSession, `Canvas prompt action failed: ${error.message}`, {
+          level: "error",
+        });
+      });
+    }
   }
 }
 

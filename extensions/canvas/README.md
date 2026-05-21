@@ -65,6 +65,16 @@ canvas.sendAction("button-clicked", { id: "approve", value: true });
 
 This POSTs to the extension's local server, which routes it into the agent session.
 
+Use the reserved `prompt` action to send a real prompt back into the Copilot session:
+
+```js
+canvas.sendAction("prompt", {
+  prompt: document.querySelector("#prompt").value
+});
+```
+
+The Copilot extension validates that `data.prompt` is a non-empty string before forwarding it to the active session.
+
 ## File Structure
 
 ```
